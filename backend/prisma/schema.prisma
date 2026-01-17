@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model authors {
+  id        Int     @id @default(autoincrement())
+  name      String  @db.VarChar(255)
+  biography String  @db.Text
+  books     books[]
+}
+
+model books {
+  id               Int                @id @default(autoincrement())
+  name             String             @db.VarChar(255)
+  year             Int                @db.Year
+  description      String             @db.Text
+  author_id        Int
+  authors          authors            @relation(fields: [author_id], references: [id], onDelete: Cascade, map: "books_ibfk_1")
+  categories_books categories_books[]
+
+  @@index([author_id], map: "author_id")
+}
+
+model categories {
+  id               Int                @id @default(autoincrement())
+  name             String             @db.VarChar(255)
+  categories_books categories_books[]
+}
+
+model categories_books {
+  book_id     Int
+  category_id Int
+  books       books      @relation(fields: [book_id], references: [id], onDelete: Cascade, map: "categories_books_ibfk_1")
+  categories  categories @relation(fields: [category_id], references: [id], onDelete: Cascade, map: "categories_books_ibfk_2")
+
+  @@id([book_id, category_id])
+  @@index([category_id], map: "category_id")
+}
+
+model profiles {
+  id      Int    @id @default(autoincrement())
+  name    String @db.VarChar(255)
+  user_id Int    @unique(map: "user_id")
+  users   users  @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "profiles_ibfk_1")
+}
+
+model users {
+  id       Int       @id @default(autoincrement())
+  email    String    @unique(map: "email") @db.VarChar(255)
+  password String    @db.VarChar(255)
+  profiles profiles?
+}
